@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>羽毛球費用計算器</title>
+  <style>
+    body {
+      min-height: 100vh;
+      margin: 0;
+      font-family: "Microsoft JhengHei", "Helvetica Neue", Helvetica, Arial, sans-serif;
+      background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      /* 背景色使內容置中且美化 */
+    }
+    .card {
+      background: rgba(255, 255, 255, 0.85);
+      padding: 36px 32px 28px 32px;
+      border-radius: 18px;
+      box-shadow: 0 10px 32px rgba(40,50,90,0.18), 0 1.5px 4px rgba(120,150,250,0.07);
+      max-width: 400px;
+      width: 100%;
+    }
+    h1 {
+      text-align: center;
+      color: #3178c6;
+      margin-bottom: 30px;
+      letter-spacing: 1px;
+      font-weight: 700;
+      font-size: 2.1rem;
+      text-shadow: 0 1px 0 #fff;
+    }
+    label {
+      display: block;
+      font-weight: 600;
+      margin-top: 22px;
+      margin-bottom: 8px;
+      color: #3267b4;
+      letter-spacing: 0.3px;
+      font-size: 1rem;
+    }
+    input[type="number"],
+    input[type="tel"] {
+      width: 100%;
+      padding: 11px 13px;
+      font-size: 17px;
+      border: none;
+      border-radius: 9px;
+      background: #f8fcff;
+      box-shadow: 0 1px 2px rgba(160,180,230,0.07);
+      margin-bottom: 2px;
+      transition: box-shadow 0.25s;
+      box-sizing: border-box;
+    }
+    input[type="number"]:focus,
+    input[type="tel"]:focus {
+      outline: none;
+      background: #e0f0fc;
+      box-shadow: 0 0 0 2px #b4eeea;
+    }
+    #output {
+      margin-top: 32px;
+      white-space: pre-line;
+      background: rgba(230,244,253,0.85);
+      border: 1px solid #b4eeea;
+      border-radius: 11px;
+      padding: 15px 20px;
+      color: #3267b4;
+      font-weight: 600;
+      line-height: 1.7;
+      font-size: 1.1rem;
+      min-height: 88px;
+      box-shadow: 0 2px 12px rgba(120,170,200,0.08);
+    }
+    .error {
+      color: #d93025;
+      font-weight: 700;
+      margin-top: 15px;
+      text-align: center;
+      user-select: none;
+      font-size: 1.1rem;
+    }
+    .form-group {
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>羽毛球費用計算器</h1>
+    <form id="calculator" oninput="calculate()">
+      <div class="form-group">
+        <label for="costPerUnit">波錢 (一筒，$)：</label>
+        <input type="number" id="costPerUnit" min="0" step="0.01" placeholder="例：220" required />
+      </div>
+      <div class="form-group">
+        <label for="numUnits">波數量 (個)：</label>
+        <input type="number" id="numUnits" min="0" step="1" placeholder="例：1" required />
+      </div>
+      <div class="form-group">
+        <label for="numCourts">場數 (個)：</label>
+        <input type="number" id="numCourts" min="1" step="1" placeholder="例：1" required />
+      </div>
+      <div class="form-group">
+        <label for="totalPersonHours">總人小時數：</label>
+        <input type="number" id="totalPersonHours" min="1" step="0.1" placeholder="例：4" required />
+      </div>
+      <div class="form-group">
+        <label for="phone">MPay 電話號碼：</label>
+        <input type="tel" id="phone" placeholder="例：66197933" required />
+      </div>
+    </form>
+    <div id="output"></div>
+  </div>
+
+  <script>
+    function calculate() {
+      const costPerUnit = parseFloat(document.getElementById('costPerUnit').value);
+      const numUnits = parseInt(document.getElementById('numUnits').value);
+      const numCourts = parseInt(document.getElementById('numCourts').value);
+      const totalPersonHours = parseFloat(document.getElementById('totalPersonHours').value);
+      const phone = document.getElementById('phone').value.trim();
+
+      const outputDiv = document.getElementById('output');
+
+      // 基本驗證
+      if (
+        isNaN(costPerUnit) || costPerUnit < 0 ||
+        isNaN(numUnits) || numUnits < 0 ||
+        isNaN(numCourts) || numCourts < 1 ||
+        isNaN(totalPersonHours) || totalPersonHours < 1 ||
+        phone.length === 0
+      ) {
+        outputDiv.innerHTML = '<span class="error">請完整且有效地輸入所有欄位</span>';
+        return;
+      }
+
+      // 計算每小時費用
+      const shuttleCostPerHour = (costPerUnit / 12) * numUnits;
+      const courtCostPerHour = numCourts * 20;
+      const totalHourlyCost = shuttleCostPerHour + courtCostPerHour;
+      const costPerPersonHour = totalHourlyCost / totalPersonHours;
+
+      // 產生文字內容
+      const textOutput =
+        `波錢(一筒) $${costPerUnit.toFixed(0)}，用波數量${numUnits}個，` +
+        `${numCourts}個場，總人小時數 ${totalPersonHours}，` +
+        `每小時費用 = (${costPerUnit.toFixed(0)}/12*${numUnits} + ${numCourts}*20) / ${totalPersonHours} = $${costPerPersonHour.toFixed(1)}\n` +
+        `一小時費用 $${costPerPersonHour.toFixed(1)}\n` +
+        `各位請按自己參與時間過數。場主過數時自行扣減場費。\n` +
+        `MPay 電話 ${phone}`;
+
+      outputDiv.textContent = textOutput;
+    }
+  </script>
+</body>
+</html>
